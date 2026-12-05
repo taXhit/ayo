@@ -1,0 +1,12 @@
+#!/bin/sh
+input=$(cat)
+printf '%s' "$input" | /usr/bin/curl -s -m 0.3 -X POST "http://127.0.0.1:${AYO_PORT:-8777}/api/hooks/event?agent=claude&event=StatusLine" -H 'Content-Type: application/json' --data-binary @- >/dev/null 2>&1 &
+original_file="$HOME/.local/share/ayo/statusline.original"
+if [ -f "$original_file" ]; then
+  original=$(cat "$original_file")
+  original=${original/#\~/$HOME}
+  if [ -x "$original" ]; then
+    printf '%s' "$input" | sh -c "$original"
+  fi
+fi
+exit 0

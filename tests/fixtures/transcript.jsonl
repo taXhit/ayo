@@ -1,0 +1,4 @@
+{"type":"ai-title","aiTitle":"old"}
+{"type":"ai-title","aiTitle":"new"}
+{"type":"cost-state","totalCostUSD":1.2}
+{"type":"assistant","message":{"model":"fixture-model"}}

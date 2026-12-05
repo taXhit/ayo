@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AYO!</title>
+  <style>
+    @font-face {
+      font-family: "Fira Mono";
+      src: url('/fonts/FiraMono-Regular.ttf');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "Fira Mono";
+      src: url('/fonts/FiraMono-Medium.ttf');
+      font-weight: 500;
+    }
+    @font-face {
+      font-family: "Fira Mono";
+      src: url('/fonts/FiraMono-Bold.ttf');
+      font-weight: 700;
+    }
+    :root {
+      color-scheme: dark;
+      --bg: #181818;
+      --panel: #1d231c;
+      --panel-2: #222d20;
+      --text: #d1d1d1;
+      --muted: #bababa;
+      --green: #6ac345;
+      --green-dim: #2d4327;
+      --border: #464646;
+      --border-2: #2f2f2f;
+      --warn: #d18e50;
+      --warn-bg: #3b2e23;
+      --danger: #f87171;
+      --danger-bg: #3a2525;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0 18px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font: 13px/1.45 "Fira Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 15px 0 12px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border-2);
+    }
+    .brand { font-size: 18px; font-weight: 700; color: var(--green); letter-spacing: .08em; }
+    .counts { flex: 1; color: var(--muted); text-align: center; }
+    .total { color: var(--green); white-space: nowrap; }
+    main { max-width: 1500px; margin: auto; }
+    .notices { display: grid; gap: 8px; padding: 12px 0 4px; }
+    .notice {
+      display: flex; align-items: center; gap: 10px; padding: 9px 11px;
+      border: 1px solid var(--warn); border-radius: 7px; background: var(--warn-bg); color: var(--warn);
+    }
+    .notice span { flex: 1; }
+    .notice button, .notice a { color: inherit; background: none; border: 0; font: inherit; cursor: pointer; }
+    .notice a { text-decoration: underline; }
+    .notice button { font-size: 18px; }
+    .search {
+      width: 100%; margin: 14px 0 20px; padding: 9px 11px; border: 1px solid var(--border);
+      border-radius: 6px; background: var(--panel); color: var(--text); font: inherit;
+    }
+    .search:focus { outline: 1px solid var(--green); border-color: var(--green); }
+    section { margin: 18px 0; }
+    .section-head {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 9px; color: var(--muted);
+      font-size: 11px; letter-spacing: .14em;
+    }
+    .section-head button { margin-left: auto; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px 14px; }
+    .card {
+      min-height: 132px; display: flex; flex-direction: column; gap: 7px; padding: 12px;
+      border: 1px solid var(--border-2); border-radius: 7px; background: var(--panel);
+    }
+    .card.waiting { border-color: var(--warn); background: var(--warn-bg); box-shadow: 0 0 0 1px var(--warn); }
+    .top { display: flex; align-items: center; gap: 8px; }
+    .badge { padding: 2px 7px; border-radius: 4px; font-size: 10px; letter-spacing: .05em; }
+    .badge.waiting { background: var(--warn-bg); color: var(--warn); }
+    .badge.busy { background: var(--green-dim); color: var(--green); }
+    .badge.idle { background: var(--border-2); color: var(--muted); }
+    .badge.done { border: 1px solid var(--border); color: var(--muted); }
+    .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+    .agent { margin-left: auto; color: var(--muted); font-size: 10px; }
+    .meta, .note, .cost { color: var(--muted); font-size: 11px; }
+    .context-warn { color: var(--warn); }
+    .detail { min-height: 18px; color: var(--warn); overflow-wrap: anywhere; }
+    .note { font-style: italic; }
+    .bottom { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+    .cost { flex: 1; color: var(--text); }
+    .buttons { display: flex; gap: 6px; }
+    .btn { padding: 5px 9px; border: 1px solid var(--border); border-radius: 5px; background: var(--panel-2); color: var(--text); font: 11px "Fira Mono", monospace; cursor: pointer; }
+    .btn.jump { border-color: var(--green); background: var(--green-dim); color: var(--green); }
+    .btn.deny { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+    .btn:disabled { opacity: .35; cursor: default; }
+    .app-card { min-height: 72px; }
+    .status { position: fixed; bottom: 0; left: 0; right: 0; padding: 9px 18px; background: var(--panel-2); border-top: 1px solid var(--border); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .empty { padding: 10px 0; color: var(--muted); }
+    @media (max-width: 650px) {
+      header { gap: 9px; flex-wrap: wrap; }
+      .counts { order: 3; flex-basis: 100%; text-align: left; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">AYO!</div>
+    <div class="counts" id="counts">loading...</div>
+    <div class="total" id="total"></div>
+  </header>
+  <main id="main">
+    <div class="notices" id="notices"></div>
+    <input id="search" class="search" placeholder="filter by title, folder, model…" autocomplete="off">
+    <div id="content"></div>
+  </main>
+  <div class="status" id="status">connecting...</div>
+  <script>
+    let data = { sessions: [], apps: [], notices: [] };
+    let dismissed = new Set();
+    let doneClosed = true;
+    let statusTimer;
+    const search = document.getElementById('search');
+
+    function esc(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function ago(ts) {
+      const seconds = Math.max(0, Date.now() / 1000 - (Number(ts) || 0));
+      if (seconds < 60) return 'just now';
+      const minutes = seconds / 60;
+      if (minutes < 60) return Math.floor(minutes) + 'm ago';
+      const hours = minutes / 60;
+      if (hours < 24) return hours.toFixed(1) + 'h ago';
+      return Math.floor(hours / 24) + 'd ago';
+    }
+
+    function matches(session, query) {
+      if (!query) return true;
+      const fields = [session.title, session.folder, session.model, session.agent];
+      return fields.join(' ').toLowerCase().includes(query);
+    }
+
+    function section(name, label, list) {
+      if (!list.length) return '';
+      list.sort((a, b) => (b.last_active || 0) - (a.last_active || 0));
+      const cards = list.map(renderCard).join('');
+      const toggle = name === 'done'
+        ? `<button data-action="toggle-done">${doneClosed ? 'SHOW' : 'HIDE'}</button>` : '';
+      const body = name === 'done' && doneClosed ? '' : `<div class="grid">${cards}</div>`;
+      return `<section><div class="section-head">${label} <span>${list.length}</span>${toggle}</div>${body}</section>`;
+    }
+
+    function renderCard(session) {
+      const pending = session.pending;
+      let cost = '';
+      if (session.cost_usd != null) {
+        cost = '$' + Number(session.cost_usd).toFixed(2);
+        if (session.cost_note === 'estimate') cost += ' est.';
+      } else if (session.cost_note === 'unknown model') {
+        cost = 'cost unknown';
+      } else if (session.cost_note === 'no data') {
+        cost = 'cost —';
+      }
+      let buttons = `<button class="btn jump" data-action="jump" data-id="${esc(session.id)}"`;
+      buttons += session.can_jump === false ? ' disabled>Jump</button>' : '>Jump</button>';
+      if (pending) {
+        const disabled = session.can_approve === false ? ' disabled' : '';
+        const title = esc(session.note || 'not available for this session');
+        buttons += `<button class="btn" data-action="approve" data-id="${esc(session.id)}" data-request="${esc(pending.id)}"${disabled} title="${title}">Approve</button>`;
+        buttons += `<button class="btn deny" data-action="deny" data-id="${esc(session.id)}" data-request="${esc(pending.id)}"${disabled}>Deny</button>`;
+      }
+      let detail = '<div class="detail"></div>';
+      if (pending) detail = `<div class="detail">asks: ${esc(pending.detail)}</div>`;
+      else if (session.note) detail = `<div class="note">${esc(session.note)}</div>`;
+      let context = '';
+      if (typeof session.context_pct === 'number') {
+        const pct = Math.round(session.context_pct);
+        const contextClass = pct >= 80 ? ' context-warn' : '';
+        context = `<span class="context${contextClass}"> · ctx ${pct}%</span>`;
+      }
+      return `<article class="card ${session.state === 'waiting' ? 'waiting' : ''}">
+        <div class="top"><span class="badge ${esc(session.state)}">${esc(session.state)}</span>
+        <span class="title" title="${esc(session.title)}">${esc(session.title)}</span>
+        <span class="agent">${esc(session.agent)}</span></div>
+        <div class="meta">${esc(session.folder)} · ${esc(session.model || 'model unknown')} · ${ago(session.last_active)}${context}</div>
+        ${detail}<div class="bottom"><span class="cost">${esc(cost)}</span><span class="buttons">${buttons}</span></div>
+      </article>`;
+    }
+
+    function renderApp(app) {
+      const badge = app.state === 'running' ? 'busy' : 'idle';
+      return `<article class="card app-card"><div class="top"><span class="badge ${badge}">${esc(app.state)}</span>
+        <span class="title">${esc(app.title)}</span></div><div class="bottom"><span></span>
+        <button class="btn jump" data-action="jump" data-id="${esc(app.id)}">Jump</button></div></article>`;
+    }
+
+    function render() {
+      const query = search.value.trim().toLowerCase();
+      const sessions = data.sessions.filter(session => matches(session, query));
+      const waiting = sessions.filter(session => session.state === 'waiting').length;
+      document.getElementById('counts').textContent = `${sessions.length} sessions · ${waiting} waiting on you`;
+      const total = Number(data.today_cost_usd) || 0;
+      document.getElementById('total').textContent = total ? 'today $' + total.toFixed(2) + ' est.' : '';
+      const noticeIds = new Set((data.notices || []).map(notice => notice.id));
+      const notices = (data.notices || []).filter(notice => !dismissed.has(notice.id));
+      notices.sort((a, b) => b.ts - a.ts);
+      document.getElementById('notices').innerHTML = notices.map(notice => `<div class="notice"><span>⚠ ${esc(notice.text)}</span>
+        <a data-action="jump" data-id="${esc(notice.session_id)}">Jump</a>
+        <button data-action="dismiss" data-id="${esc(notice.id)}">×</button></div>`).join('');
+      dismissed.forEach(id => { if (!noticeIds.has(id)) dismissed.delete(id); });
+      const groups = { waiting: [], busy: [], idle: [], done: [] };
+      sessions.forEach(session => (groups[session.state] || groups.idle).push(session));
+      let html = section('waiting', 'WAITING ON YOU', groups.waiting);
+      html += section('busy', 'WORKING', groups.busy);
+      html += section('idle', 'IDLE', groups.idle);
+      html += section('done', 'DONE TODAY', groups.done);
+      const apps = (data.apps || []).filter(app => matches({ title: app.title, folder: '', model: '', agent: '' }, query));
+      if (apps.length) html += `<section><div class="section-head">APPS <span>${apps.length}</span></div>
+        <div class="grid">${apps.map(renderApp).join('')}</div></section>`;
+      document.getElementById('content').innerHTML = html || '<div class="empty">No matching sessions.</div>';
+    }
+
+    function setStatus(message) {
+      document.getElementById('status').textContent = message;
+      clearTimeout(statusTimer);
+      statusTimer = setTimeout(() => { document.getElementById('status').textContent = ''; }, 6000);
+    }
+
+    async function act(id, action, button, requestId) {
+      if (button) button.disabled = true;
+      const body = { id, action };
+      if (requestId) body.request_id = requestId;
+      try {
+        const response = await fetch('/api/actions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const result = await response.json();
+        setStatus(result.message || result.error || 'action failed');
+        if (result.error === 'stale_request') poll();
+      } catch (error) {
+        setStatus('action failed');
+      } finally {
+        if (button) button.disabled = false;
+      }
+    }
+
+    async function poll() {
+      try {
+        const response = await fetch('/api/sessions');
+        if (!response.ok) throw new Error('poll failed');
+        data = await response.json();
+        setStatus('connected');
+        const ids = new Set((data.notices || []).map(notice => notice.id));
+        dismissed.forEach(id => { if (!ids.has(id)) dismissed.delete(id); });
+        render();
+      } catch (error) {
+        setStatus('connection lost — run ayo!');
+      }
+    }
+
+    document.getElementById('content').addEventListener('click', event => {
+      const target = event.target.closest('[data-action]');
+      if (!target) return;
+      const action = target.dataset.action;
+      if (action === 'dismiss') {
+        dismissed.add(target.dataset.id);
+        render();
+        return;
+      }
+      if (action === 'toggle-done') {
+        doneClosed = !doneClosed;
+        render();
+        return;
+      }
+      act(target.dataset.id, action, target, target.dataset.request);
+    });
+    document.getElementById('notices').addEventListener('click', event => {
+      const target = event.target.closest('[data-action]');
+      if (!target) return;
+      if (target.dataset.action === 'dismiss') {
+        dismissed.add(target.dataset.id);
+        render();
+        return;
+      }
+      act(target.dataset.id, target.dataset.action, target, target.dataset.request);
+    });
+    document.getElementById('main').addEventListener('click', event => {
+      const target = event.target.closest('[data-action]');
+      if (!target) return;
+      const action = target.dataset.action;
+      if (action === 'dismiss') {
+        dismissed.add(target.dataset.id);
+        render();
+        return;
+      }
+      if (action === 'toggle-done') {
+        doneClosed = !doneClosed;
+        render();
+        return;
+      }
+      act(target.dataset.id, action, target, target.dataset.request);
+    });
+
+    search.addEventListener('input', render);
+    document.addEventListener('keydown', event => {
+      if (event.key === '/' && document.activeElement !== search) {
+        event.preventDefault();
+        search.focus();
+      }
+      if (event.key === 'Escape') {
+        search.value = '';
+        search.focus();
+        render();
+      }
+    });
+    poll();
+    setInterval(poll, 3000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Forwards an agent hook payload (JSON on stdin) to the AYO dashboard.
+# Must never block or fail the agent: 1s cap, always exit 0.
+agent="${1:-unknown}"
+event="${2:-unknown}"
+printf '%s %s %s entry=%s\n' "$(date +%FT%T)" "$agent" "$event" "${CLAUDE_CODE_ENTRYPOINT:-?}" >> /tmp/agent-hook.log 2>/dev/null
+/usr/bin/curl -s -m 1 -X POST \
+  "http://127.0.0.1:${AYO_PORT:-8777}/api/hooks/event?agent=${agent}&event=${event}" \
+  -H 'Content-Type: application/json' --data-binary @- >/dev/null 2>&1
+exit 0

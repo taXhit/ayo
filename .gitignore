@@ -1,0 +1,11 @@
+/build/
+/AYO.icns
+/AYO.iconset/
+/statusline/
+/statusline.original
+/web/mock.json
+*.app/
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
