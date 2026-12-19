@@ -1,6 +1,6 @@
 # AYO!
 
-> **Work in progress.** AYO! is still very buggy. Expect frequent failures and rough edges.
+> **Work in progress.**
 
 A local macOS dashboard for Claude and Codex sessions. I built AYO! as a side project during my time at Via.
 
