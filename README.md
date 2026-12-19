@@ -2,7 +2,7 @@
 
 > **Work in progress.**
 
-A local macOS dashboard for Claude and Codex sessions. I built AYO! as a side project during my time at Via.
+A local macOS dashboard for Claude and Codex sessions.
 
 ## Build and run
 
